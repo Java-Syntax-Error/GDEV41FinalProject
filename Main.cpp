@@ -241,14 +241,14 @@ int main() {
                 if (!motion) {
                     DrawRectangleLines(0, 0, 125, 125, GREEN);
                     DrawText("Task: Physics\nSlingshot the ball to the top-left corner", 100, 100, 40, BLACK);
-                    DrawCircleV(ball.position, ball.radius, ball.color);
                     DrawLineEx(spring.spring_start, ball.position, spring_thick, WHITE);
+                    DrawCircleV(ball.position, ball.radius, ball.color);
                 } else {
                     DrawText("COMPLETED", 100, 400, 100, GREEN);
                 }
             } else if (currentTask == 2) {
                 if (charge < 60000) {
-                    DrawText("Task: Integers\nCharge the bar", 100, 100, 40, BLACK);
+                    DrawText("Task: Integers\nCharge the bar\n[Hold Spacebar]", 100, 100, 40, BLACK);
                     DrawRectangle(200, 400, 410, 50, BLACK);
                     DrawRectangle(205, 405, charge/150, 40, GREEN);
                     if (IsKeyDown(KEY_SPACE)) {
@@ -258,6 +258,9 @@ int main() {
                         }
                     } else {
                         charge -= 50;
+                        if (charge <= 0) {
+                            charge = 0;
+                        }
                     }
                 } else {
                     DrawText("COMPLETED", 100, 400, 100, GREEN);

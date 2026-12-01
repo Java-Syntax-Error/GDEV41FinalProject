@@ -1,11 +1,35 @@
 #include <raylib.h>
+#include <raymath.h>
 #include <iostream>
 
+const int WINDOW_WIDTH = 1200;
+const int WINDOW_HEIGHT = 800;
+const float FPS = 60;
+const float TIMESTEP = 1/FPS;
+const Vector2 GRAVITY = {0, 1000};
+
+struct Ball {
+    Vector2 position;
+    float radius;
+    Color color;
+
+    float mass;
+    float inverse_mass; 
+    Vector2 acceleration;
+    Vector2 velocity;
+};
+
+struct Spring {
+    Vector2 spring_start;
+    Vector2 spring_end;
+    float rest_length;
+    float b;
+    float k;
+};
+
 int main() {
-    
-    const int WINDOW_WIDTH = 1200;
-    const int WINDOW_HEIGHT = 800;
-    SetTargetFPS(60);
+
+    SetTargetFPS(FPS);
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "C++");
     InitAudioDevice();
 
@@ -13,18 +37,91 @@ int main() {
     Color buttonColor = WHITE;
     Color backgroundColor = BLACK;
     // INEFFICIENT TASK VARIABLES BUT FOR TESTING LANG
-    Rectangle task1 = {600, 300, 75, 75};    
-    Rectangle task2 = {700, 300, 75, 75};
-    Rectangle task3 = {800, 300, 75, 75};
-    Rectangle task4 = {600, 400, 75, 75};
-    Rectangle task5 = {700, 400, 75, 75};
-    Rectangle task6 = {800, 400, 75, 75};
-    Color taskColor = GRAY;    
+    Rectangle task1 = {800, 300, 75, 75};    
+    Rectangle task2 = {900, 300, 75, 75};
+    Rectangle task3 = {1000, 300, 75, 75};
+    Rectangle task4 = {800, 400, 75, 75};
+    Rectangle task5 = {900, 400, 75, 75};
+    Rectangle task6 = {1000, 400, 75, 75};
+    Color taskColor1 = GRAY;
+    Color taskColor2 = GRAY;
+    Color taskColor3 = GRAY;
+    Color taskColor4 = GRAY;
+    Color taskColor5 = GRAY;
+    Color taskColor6 = GRAY;
     Texture logo = LoadTexture("CPP_Logo.png");
     Music music = LoadMusicStream("Menu_Theme.mp3");
     bool start = false;
+    bool end = false;
+    bool bool1 = false;
+    bool bool2 = false;
+    bool bool3 = false;
+    int currentTask = 0;
+    int charge = 60000;
     PlayMusicStream(music);
+
+    Ball ball;
+    ball.position = {WINDOW_WIDTH / 2, 200};
+    ball.radius = 50;
+    ball.color = RED;
+    ball.mass = 1.0f;
+    ball.inverse_mass = 1 / ball.mass;
+    ball.acceleration = Vector2Zero();
+    ball.velocity = Vector2Zero();
+
+    Spring spring;
+    spring.spring_start = {WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2};
+    spring.spring_end = ball.position;
+    spring.rest_length = Vector2Distance(spring.spring_start, Vector2Scale(spring.spring_end, 1.1));
+    spring.b = 1.0f;
+    spring.k = 100.0f;
+
+    float accumulator = 0;
+    
     while(!WindowShouldClose()) {
+        float delta_time = GetFrameTime();
+
+        Vector2 forces = Vector2Zero();
+
+        Vector2 gravity_force = Vector2Scale(GRAVITY, ball.mass);
+
+        forces = Vector2Add(forces, gravity_force);
+
+        Vector2 spring_force;
+
+        Vector2 D = Vector2Subtract(spring.spring_end, spring.spring_start);
+        Vector2 D_norm = Vector2Normalize(D);
+
+        spring_force = Vector2Scale(D_norm, -spring.k * (Vector2Length(D) - spring.rest_length));
+        spring_force = Vector2Subtract(spring_force, Vector2Scale(ball.velocity, spring.b));
+        forces = Vector2Add(forces, spring_force);
+
+        if(CheckCollisionPointCircle(GetMousePosition(), ball.position, ball.radius)) {
+            if(IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+                ball.position = GetMousePosition();
+                forces = Vector2Zero();
+            }
+        }
+
+        ball.acceleration = Vector2Scale(forces, ball.inverse_mass);
+
+        accumulator += delta_time;
+        while(accumulator >= TIMESTEP) {
+            ball.velocity = Vector2Add(ball.velocity, Vector2Scale(ball.acceleration, TIMESTEP));
+            ball.position = Vector2Add(ball.position, Vector2Scale(ball.velocity, TIMESTEP));
+
+            spring.spring_end = ball.position;
+            accumulator -= TIMESTEP;
+        }
+
+        float spring_thick = 5;
+
+        if(Vector2Length(D) > spring.rest_length) {
+            spring_thick -= (Vector2Length(D) / 100);
+        }
+        else if (Vector2Length(D) < spring.rest_length) {
+            spring_thick += (Vector2Length(D) / 100);
+        }
         BeginDrawing();
         ClearBackground(backgroundColor);
         DrawRectangleRec(button, buttonColor);
@@ -48,13 +145,97 @@ int main() {
             buttonColor = GREEN;
             StopMusicStream(music);
             PlayMusicStream(music);
-            DrawRectangleRec(task1, taskColor);
-            DrawRectangleRec(task2, taskColor);
-            DrawRectangleRec(task3, taskColor);
-            DrawRectangleRec(task4, taskColor);
-            DrawRectangleRec(task5, taskColor);
-            DrawRectangleRec(task6, taskColor);
+            DrawRectangleRec(task1, taskColor1);
+            DrawText("1", task1.x + 30, task1.y + 15, 50, BLACK);
+            DrawRectangleRec(task2, taskColor2);
+            DrawText("2", task2.x + 30, task2.y + 15, 50, BLACK);
+            DrawRectangleRec(task3, taskColor3);
+            DrawText("3", task3.x + 30, task3.y + 15, 50, BLACK);
+            DrawRectangleRec(task4, taskColor4);
+            DrawText("4", task4.x + 30, task4.y + 15, 50, BLACK);
+            DrawRectangleRec(task5, taskColor5);
+            DrawText("5", task5.x + 30, task5.y + 15, 50, BLACK);
+            DrawRectangleRec(task6, taskColor6);
+            DrawText("6", task6.x + 30, task6.y + 15, 50, BLACK);
 
+            //1
+            if (CheckCollisionPointRec(GetMousePosition(), task1)) {
+                taskColor1 = WHITE;
+                if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                    currentTask = 1;
+                }
+            } else {
+                taskColor1 = GRAY;
+            }
+            //2
+            if (CheckCollisionPointRec(GetMousePosition(), task2)) {
+                taskColor2 = WHITE;
+                if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                    currentTask = 2;
+                }
+            } else {
+                taskColor2 = GRAY;
+            }
+            //3
+            if (CheckCollisionPointRec(GetMousePosition(), task3)) {
+                taskColor3 = WHITE;
+                if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                    currentTask = 3;
+                }
+            } else {
+                taskColor3 = GRAY;
+            }
+            //4
+            if (CheckCollisionPointRec(GetMousePosition(), task4)) {
+                taskColor4 = WHITE;
+                if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                    currentTask = 4;
+                }
+            } else {
+                taskColor4 = GRAY;
+            }
+            //5
+            if (CheckCollisionPointRec(GetMousePosition(), task5)) {
+                taskColor5 = WHITE;
+                if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                    currentTask = 5;
+                }
+            } else {
+                taskColor5 = GRAY;
+            }
+            //6
+            if (CheckCollisionPointRec(GetMousePosition(), task6)) {
+                taskColor6 = WHITE;
+                if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                    currentTask = 6;
+                }
+            } else {
+                taskColor6 = GRAY;
+            }
+
+            if (currentTask == 1) {
+                DrawText("Task: Keep the ball in motion", 100, 100, 40, BLACK);
+                DrawCircleV(ball.position, ball.radius, ball.color);
+                DrawLineEx(spring.spring_start, ball.position, spring_thick, WHITE);
+            } else if (currentTask == 2) {
+                DrawText("Task: Charge the bar", 100, 100, 40, BLACK);
+                DrawRectangle(200, 400, 410, 50, BLACK);
+                DrawRectangle(205, 405, charge/150, 40, GREEN);
+                if (IsKeyDown(KEY_SPACE)) {
+                    charge += 50;
+                    if (charge >= 60000) {
+                        charge = 60000;
+                    }
+                } else {
+                    charge -= 50;
+                }
+            }
+
+
+            if (end) {
+                backgroundColor = BLACK;
+                DrawText("GAME OVER", WINDOW_WIDTH/2, WINDOW_HEIGHT/2, 100, WHITE);
+            }
         }
         EndDrawing();
         std::cout << "\n\n" << GetFPS() << "FPS\n\n";

@@ -130,18 +130,6 @@ int main() {
             motion = true;
         }
 
-        if (inputText != "KEYBOARD") {
-            int key = GetCharPressed();
-            while (key > 0) {
-                if ((key >= 32) && (key <= 125) && (inputText.length() < 10)) {
-                    inputText.push_back(static_cast<char>(key));
-                }
-                key = GetCharPressed();
-            }
-            if (IsKeyPressed(KEY_BACKSPACE) && !inputText.empty()) {
-                inputText.pop_back();
-            }
-        }
 
         BeginDrawing();
         ClearBackground(backgroundColor);
@@ -271,6 +259,7 @@ int main() {
                     DrawText("Task: Integers\nCharge the bar\n[Hold Spacebar]", 100, 100, 40, BLACK);
                     DrawRectangle(200, 400, 410, 50, BLACK);
                     DrawRectangle(205, 405, charge/150, 40, GREEN);
+                    DrawText(TextFormat("%i %", charge/600), 400, 415, 25, GOLD);
                     if (IsKeyDown(KEY_SPACE)) {
                         charge += 100;
                         if (charge >= 60000) {
@@ -364,6 +353,16 @@ int main() {
                 }
             } else if (currentTask == 5) {
                 if (inputText != "KEYBOARD") {
+                    int key = GetCharPressed();
+                    while (key > 0) {
+                        if ((key >= 32) && (key <= 125) && (inputText.length() < 10)) {
+                            inputText.push_back(static_cast<char>(key));
+                        }
+                        key = GetCharPressed();
+                    }
+                    if (IsKeyPressed(KEY_BACKSPACE) && !inputText.empty()) {
+                        inputText.pop_back();
+                    }
                     DrawText("Task: Keyboard\n Type KEYBOARD", 100, 100, 40, BLACK);
                     DrawRectangleLines(100, 350, 400, 75, BLACK);
                     DrawText(inputText.c_str(), 110, 360, 50, BLACK);

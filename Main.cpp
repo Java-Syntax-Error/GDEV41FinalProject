@@ -52,7 +52,7 @@ int main() {
     Texture logo = LoadTexture("CPP_Logo.png");
     Music music = LoadMusicStream("Menu_Theme.mp3");
     bool start = false;
-    bool end = false;
+    bool motion = false;
     bool bool1 = false;
     bool bool2 = false;
     bool bool3 = false;
@@ -123,6 +123,10 @@ int main() {
         else if (Vector2Length(D) < spring.rest_length) {
             spring_thick += (Vector2Length(D) / 100);
         }
+
+        if (ball.position.x <= 125 && ball.position.y <= 125) {
+            motion = true;
+        }
         BeginDrawing();
         ClearBackground(backgroundColor);
         DrawRectangleRec(button, buttonColor);
@@ -131,7 +135,9 @@ int main() {
             std::cout << "Hello World!";
         }
 
+
         if (!start) {
+            motion = false;
             backgroundColor = BLACK;
             if (!CheckCollisionPointRec(GetMousePosition(), button)) {
                 buttonColor = WHITE;
@@ -160,13 +166,17 @@ int main() {
             DrawText("6", task6.x + 30, task6.y + 15, 50, BLACK);
 
             //1
-            if (CheckCollisionPointRec(GetMousePosition(), task1)) {
-                taskColor1 = WHITE;
-                if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                    currentTask = 1;
+            if (!motion) {
+                if (CheckCollisionPointRec(GetMousePosition(), task1)) {
+                    taskColor1 = WHITE;
+                    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                        currentTask = 1;
+                    }
+                } else {
+                    taskColor1 = GRAY;
                 }
             } else {
-                taskColor1 = GRAY;
+                taskColor1 = GREEN;
             }
             //2
             if (charge < 60000) {
@@ -228,10 +238,13 @@ int main() {
 
             //tasks
             if (currentTask == 1) {
-                if (ball.acceleration != Vector2Zero()) {
-                    DrawText("Task: Physics\nKeep the ball in motion", 100, 100, 40, BLACK);
+                if (!motion) {
+                    DrawRectangleLines(0, 0, 125, 125, GREEN);
+                    DrawText("Task: Physics\nSlingshot the ball to the top-left corner", 100, 100, 40, BLACK);
                     DrawCircleV(ball.position, ball.radius, ball.color);
                     DrawLineEx(spring.spring_start, ball.position, spring_thick, WHITE);
+                } else {
+                    DrawText("COMPLETED", 100, 400, 100, GREEN);
                 }
             } else if (currentTask == 2) {
                 if (charge < 60000) {
@@ -328,11 +341,6 @@ int main() {
                 }
             }
             
-            
-            if (end) {
-                backgroundColor = BLACK;
-                DrawText("GAME OVER", WINDOW_WIDTH/2, WINDOW_HEIGHT/2, 100, WHITE);
-            }
         }
         EndDrawing();
         std::cout << "\n\n" << GetFPS() << "FPS\n\n";

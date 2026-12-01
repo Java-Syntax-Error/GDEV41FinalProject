@@ -1,5 +1,6 @@
 #include <raylib.h>
 #include <raymath.h>
+#include <string>
 #include <iostream>
 
 const int WINDOW_WIDTH = 1200;
@@ -59,6 +60,7 @@ int main() {
     int currentTask = 0;
     int charge = 30000;
     int dice = 1;
+    std::string inputText = "";
     PlayMusicStream(music);
 
     Ball ball;
@@ -115,7 +117,7 @@ int main() {
             accumulator -= TIMESTEP;
         }
 
-        float spring_thick = 5;
+        float spring_thick = 6;
 
         if(Vector2Length(D) > spring.rest_length) {
             spring_thick -= (Vector2Length(D) / 100);
@@ -127,6 +129,20 @@ int main() {
         if (ball.position.x <= 125 && ball.position.y <= 125) {
             motion = true;
         }
+
+        if (inputText != "KEYBOARD") {
+            int key = GetCharPressed();
+            while (key > 0) {
+                if ((key >= 32) && (key <= 125) && (inputText.length() < 10)) {
+                    inputText.push_back(static_cast<char>(key));
+                }
+                key = GetCharPressed();
+            }
+            if (IsKeyPressed(KEY_BACKSPACE) && !inputText.empty()) {
+                inputText.pop_back();
+            }
+        }
+
         BeginDrawing();
         ClearBackground(backgroundColor);
         DrawRectangleRec(button, buttonColor);
@@ -218,13 +234,17 @@ int main() {
                 taskColor4 = GREEN;
             }
             //5
-            if (CheckCollisionPointRec(GetMousePosition(), task5)) {
-                taskColor5 = WHITE;
-                if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                    currentTask = 5;
+            if (inputText != "KEYBOARD") {
+                if (CheckCollisionPointRec(GetMousePosition(), task5)) {
+                    taskColor5 = WHITE;
+                    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                        currentTask = 5;
+                    }
+                } else {
+                    taskColor5 = GRAY;
                 }
             } else {
-                taskColor5 = GRAY;
+                taskColor5 = GREEN;
             }
             //6
             if (CheckCollisionPointRec(GetMousePosition(), task6)) {
@@ -342,6 +362,16 @@ int main() {
                 } else {
                     DrawText("COMPLETED", 100, 400, 100, GREEN);
                 }
+            } else if (currentTask == 5) {
+                if (inputText != "KEYBOARD") {
+                    DrawText("Task: Keyboard\n Type KEYBOARD", 100, 100, 40, BLACK);
+                    DrawRectangleLines(100, 350, 400, 75, BLACK);
+                    DrawText(inputText.c_str(), 110, 360, 50, BLACK);
+                } else {
+                    DrawText("COMPLETED", 100, 400, 100, GREEN);
+                }
+            } else if (currentTask == 6) {
+
             }
             
         }

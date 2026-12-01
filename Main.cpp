@@ -57,7 +57,8 @@ int main() {
     bool bool2 = false;
     bool bool3 = false;
     int currentTask = 0;
-    int charge = 60000;
+    int charge = 30000;
+    int dice = 1;
     PlayMusicStream(music);
 
     Ball ball;
@@ -218,49 +219,103 @@ int main() {
                 DrawCircleV(ball.position, ball.radius, ball.color);
                 DrawLineEx(spring.spring_start, ball.position, spring_thick, WHITE);
             } else if (currentTask == 2) {
-                DrawText("Task: Integers\nCharge the bar", 100, 100, 40, BLACK);
-                DrawRectangle(200, 400, 410, 50, BLACK);
-                DrawRectangle(205, 405, charge/150, 40, GREEN);
-                if (IsKeyDown(KEY_SPACE)) {
-                    charge += 100;
-                    if (charge >= 60000) {
-                        charge = 60000;
+                if (charge < 60000) {
+                    DrawText("Task: Integers\nCharge the bar", 100, 100, 40, BLACK);
+                    DrawRectangle(200, 400, 410, 50, BLACK);
+                    DrawRectangle(205, 405, charge/150, 40, GREEN);
+                    if (IsKeyDown(KEY_SPACE)) {
+                        charge += 100;
+                        if (charge >= 60000) {
+                            charge = 60000;
+                        }
+                    } else {
+                        charge -= 50;
                     }
                 } else {
-                    charge -= 50;
+                    DrawText("COMPLETED", 100, 400, 100, GREEN);
+                    taskColor2 = GREEN;
                 }
             } else if (currentTask == 3) {
-                DrawText("Task: Booleans\nTurn on all the buttons", 100, 100, 40, BLACK);
-                //button1
-                DrawCircle(200, 400, 75, BLACK);
-                if (!bool1) {
-                    DrawCircle(200, 400, 70, RED);
+                if (!(bool1 && bool2 && bool3)) {
+                    DrawText("Task: Booleans\nTurn on all the buttons", 100, 100, 40, BLACK);
+                    //button1
+                    DrawCircle(200, 400, 75, BLACK);
+                    if (!bool1) {
+                        DrawCircle(200, 400, 70, RED);
+                    } else {
+                        DrawCircle(200, 400, 70, GREEN);
+                    }
+                    if (CheckCollisionPointRec(GetMousePosition(), {138, 338, 125, 125}) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                        bool1 = !bool1;
+                    }
+                    //button2
+                    DrawCircle(400, 400, 75, BLACK);
+                    if (!bool2) {
+                        DrawCircle(400, 400, 70, RED);
+                    } else {
+                        DrawCircle(400, 400, 70, GREEN);
+                    }
+                    if (CheckCollisionPointRec(GetMousePosition(), {338, 338, 125, 125}) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                        bool2 = !bool2;
+                    }
+                    //button3
+                    DrawCircle(600, 400, 75, BLACK);
+                    if (!bool3) {
+                        DrawCircle(600, 400, 70, RED);
+                    } else {
+                        DrawCircle(600, 400, 70, GREEN);
+                    }
+                    if (CheckCollisionPointRec(GetMousePosition(), {538, 338, 125, 125}) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                        bool3 = !bool3;
+                    }
                 } else {
-                    DrawCircle(200, 400, 70, GREEN);
+                    DrawText("COMPLETED", 100, 400, 100, GREEN);
+                    taskColor3 = GREEN;
                 }
-                if (CheckCollisionPointRec(GetMousePosition(), {138, 338, 125, 125}) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                    bool1 = !bool1;
-                }
-                //button2
-                DrawCircle(400, 400, 75, BLACK);
-                if (!bool2) {
-                    DrawCircle(400, 400, 70, RED);
+            } else if (currentTask == 4) {
+                if (dice != 6) {
+                    DrawText("Task: Random Chance\nRoll a 6", 100, 100, 40, BLACK);
+                    DrawRectangle(247, 247, 305, 305, BLACK);
+                    DrawRectangle(250, 250, 300, 300, WHITE);
+                    if (CheckCollisionPointRec(GetMousePosition(), {250, 250, 300, 300}) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                        dice = GetRandomValue(1, 6);
+                    }
+                    if (dice == 1) {
+                        DrawCircle(400, 400, 35, BLACK);
+                    } else if (dice == 2) {
+                        DrawCircle(300, 300, 35, BLACK);
+                        DrawCircle(500, 500, 35, BLACK);
+                    } else if (dice == 3) {
+                        DrawCircle(300, 300, 35, BLACK);
+                        DrawCircle(400, 400, 35, BLACK);
+                        DrawCircle(500, 500, 35, BLACK);
+                    } else if (dice == 4) {
+                        DrawCircle(300, 300, 35, BLACK);
+                        DrawCircle(500, 500, 35, BLACK);
+                        DrawCircle(300, 500, 35, BLACK);
+                        DrawCircle(500, 300, 35, BLACK);
+                    } else if (dice == 5) {
+                        DrawCircle(300, 300, 35, BLACK);
+                        DrawCircle(500, 500, 35, BLACK);
+                        DrawCircle(400, 400, 35, BLACK);
+                        DrawCircle(300, 500, 35, BLACK);
+                        DrawCircle(500, 300, 35, BLACK);
+                    } else {
+                        DrawCircle(300, 300, 35, BLACK);
+                        DrawCircle(500, 500, 35, BLACK);
+                        DrawCircle(300, 400, 35, BLACK);   
+                        DrawCircle(500, 400, 35, BLACK);
+                        DrawCircle(300, 500, 35, BLACK);
+                        DrawCircle(500, 300, 35, BLACK);
+                    }
+
+                    DrawText(TextFormat("Value: %i", dice), 300, 600, 50, BLACK);
                 } else {
-                    DrawCircle(400, 400, 70, GREEN);
+                    DrawText("COMPLETED", 100, 400, 100, GREEN);
+                    taskColor4 = GREEN;
                 }
-                if (CheckCollisionPointRec(GetMousePosition(), {338, 338, 125, 125}) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                    bool2 = !bool2;
-                }
-                //button3
-                DrawCircle(600, 400, 75, BLACK);
-                if (!bool3) {
-                    DrawCircle(600, 400, 70, RED);
-                } else {
-                    DrawCircle(600, 400, 70, GREEN);
-                }
-                if (CheckCollisionPointRec(GetMousePosition(), {538, 338, 125, 125}) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                    bool3 = !bool3;
-                }
+                //DrawText(TextFormat("%i", GetMouseX()), 100, 100, 100, RED);
+                //DrawText(TextFormat("%i", GetMouseY()), 100, 200, 100, RED);
             }
 
 

@@ -62,7 +62,7 @@ int main() {
     PlayMusicStream(music);
 
     Ball ball;
-    ball.position = {WINDOW_WIDTH / 2, 200};
+    ball.position = {WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2 - 90};
     ball.radius = 50;
     ball.color = RED;
     ball.mass = 1.0f;
@@ -169,31 +169,43 @@ int main() {
                 taskColor1 = GRAY;
             }
             //2
-            if (CheckCollisionPointRec(GetMousePosition(), task2)) {
-                taskColor2 = WHITE;
-                if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                    currentTask = 2;
+            if (charge < 60000) {
+                if (CheckCollisionPointRec(GetMousePosition(), task2)) {
+                    taskColor2 = WHITE;
+                    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                        currentTask = 2;
+                    }
+                } else {
+                    taskColor2 = GRAY;
                 }
             } else {
-                taskColor2 = GRAY;
+                taskColor2 = GREEN;
             }
             //3
-            if (CheckCollisionPointRec(GetMousePosition(), task3)) {
-                taskColor3 = WHITE;
-                if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                    currentTask = 3;
+            if (!(bool1 && bool2 && bool3)) {
+                if (CheckCollisionPointRec(GetMousePosition(), task3)) {
+                    taskColor3 = WHITE;
+                    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                        currentTask = 3;
+                    }
+                } else {
+                    taskColor3 = GRAY;
                 }
             } else {
-                taskColor3 = GRAY;
+                taskColor3 = GREEN;
             }
             //4
-            if (CheckCollisionPointRec(GetMousePosition(), task4)) {
-                taskColor4 = WHITE;
-                if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                    currentTask = 4;
+            if (dice != 6) {
+                if (CheckCollisionPointRec(GetMousePosition(), task4)) {
+                    taskColor4 = WHITE;
+                    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                        currentTask = 4;
+                    }
+                } else {
+                    taskColor4 = GRAY;
                 }
             } else {
-                taskColor4 = GRAY;
+                taskColor4 = GREEN;
             }
             //5
             if (CheckCollisionPointRec(GetMousePosition(), task5)) {
@@ -214,10 +226,13 @@ int main() {
                 taskColor6 = GRAY;
             }
 
+            //tasks
             if (currentTask == 1) {
-                DrawText("Task: Physics\nKeep the ball in motion", 100, 100, 40, BLACK);
-                DrawCircleV(ball.position, ball.radius, ball.color);
-                DrawLineEx(spring.spring_start, ball.position, spring_thick, WHITE);
+                if (ball.acceleration != Vector2Zero()) {
+                    DrawText("Task: Physics\nKeep the ball in motion", 100, 100, 40, BLACK);
+                    DrawCircleV(ball.position, ball.radius, ball.color);
+                    DrawLineEx(spring.spring_start, ball.position, spring_thick, WHITE);
+                }
             } else if (currentTask == 2) {
                 if (charge < 60000) {
                     DrawText("Task: Integers\nCharge the bar", 100, 100, 40, BLACK);
@@ -233,7 +248,6 @@ int main() {
                     }
                 } else {
                     DrawText("COMPLETED", 100, 400, 100, GREEN);
-                    taskColor2 = GREEN;
                 }
             } else if (currentTask == 3) {
                 if (!(bool1 && bool2 && bool3)) {
@@ -270,7 +284,6 @@ int main() {
                     }
                 } else {
                     DrawText("COMPLETED", 100, 400, 100, GREEN);
-                    taskColor3 = GREEN;
                 }
             } else if (currentTask == 4) {
                 if (dice != 6) {
@@ -312,13 +325,10 @@ int main() {
                     DrawText(TextFormat("Value: %i", dice), 300, 600, 50, BLACK);
                 } else {
                     DrawText("COMPLETED", 100, 400, 100, GREEN);
-                    taskColor4 = GREEN;
                 }
-                //DrawText(TextFormat("%i", GetMouseX()), 100, 100, 100, RED);
-                //DrawText(TextFormat("%i", GetMouseY()), 100, 200, 100, RED);
             }
-
-
+            
+            
             if (end) {
                 backgroundColor = BLACK;
                 DrawText("GAME OVER", WINDOW_WIDTH/2, WINDOW_HEIGHT/2, 100, WHITE);
@@ -332,3 +342,5 @@ int main() {
     CloseWindow();
     return 0;
 }
+//DrawText(TextFormat("%i", GetMouseX()), 100, 100, 100, RED);
+//DrawText(TextFormat("%i", GetMouseY()), 100, 200, 100, RED);

@@ -60,6 +60,7 @@ int main() {
     int currentTask = 0;
     int charge = 30000;
     int dice = 1;
+    int clicks = 0;
     std::string inputText = "";
     PlayMusicStream(music);
 
@@ -235,14 +236,19 @@ int main() {
                 taskColor5 = GREEN;
             }
             //6
-            if (CheckCollisionPointRec(GetMousePosition(), task6)) {
-                taskColor6 = WHITE;
-                if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-                    currentTask = 6;
+            if (clicks < 50) {
+                if (CheckCollisionPointRec(GetMousePosition(), task6)) {
+                    taskColor6 = WHITE;
+                    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                        currentTask = 6;
+                    }
+                } else {
+                    taskColor6 = GRAY;
                 }
             } else {
-                taskColor6 = GRAY;
+                taskColor6 = GREEN;
             }
+
 
             //tasks
             if (currentTask == 1) {
@@ -370,7 +376,23 @@ int main() {
                     DrawText("COMPLETED", 100, 400, 100, GREEN);
                 }
             } else if (currentTask == 6) {
-
+                if (clicks < 50) {
+                    DrawText("Task: Mouse Clicks\n Click the button 50 times", 100, 100, 40, BLACK);
+                    DrawCircle(300, 400, 105, BLACK);
+                    if (CheckCollisionPointCircle(GetMousePosition(), {300, 400}, 100) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                        DrawCircle(300, 400, 95, MAROON);
+                        clicks++;
+                    } else {
+                        DrawCircle(300, 400, 100, RED);
+                    }
+                    int countX = 290;
+                    if (clicks >= 10) {
+                        countX = 280; 
+                    }
+                    DrawText(TextFormat("%i", clicks), countX, 525, 50, BLACK);
+                } else {
+                    DrawText("COMPLETED", 100, 400, 100, GREEN);
+                }
             }
             
         }
